@@ -86,8 +86,12 @@ class AdminController extends Controller
         }
     }
 
-    public function rejectOrder(Transaction $transaction)
+    public function rejectOrder(Request $request, Transaction $transaction)
     {
+        $request->validate([
+            'rejection_reason' => 'required|string|max:1000'
+        ]);
+
         if ($transaction->status !== 'pending') {
             return redirect()->route('admin.orders')->with('error', 'Order is not pending.');
         }
@@ -104,7 +108,8 @@ class AdminController extends Controller
 
             $transaction->update([
                 'status' => 'rejected',
-                'approved_by_id' => Auth::id()
+                'approved_by_id' => Auth::id(),
+                'rejection_reason' => $request->rejection_reason
             ]);
 
             DB::commit();

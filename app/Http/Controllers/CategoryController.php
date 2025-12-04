@@ -82,11 +82,6 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        // Check if category has products
-        if ($category->products()->count() > 0) {
-            return redirect()->route('admin.categories.index')->with('error', 'Cannot delete category with existing products.');
-        }
-
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted successfully.');

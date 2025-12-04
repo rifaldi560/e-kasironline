@@ -13,7 +13,8 @@ class Transaction extends Model
         'total_amount',
         'status',
         'approved_by_id',
-        'notes'
+        'notes',
+        'rejection_reason'
     ];
 
     protected $casts = [

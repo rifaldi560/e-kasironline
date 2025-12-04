@@ -22,13 +22,10 @@
                             ✅ Approve Order
                         </button>
                     </form>
-                    <form method="POST" action="{{ route('admin.orders.reject', $transaction) }}" class="inline">
-                        @csrf
-                        <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
-                                onclick="return confirm('Reject this order?')">
-                            ❌ Reject Order
-                        </button>
-                    </form>
+                    <button onclick="openRejectModal({{ $transaction->id }}, {{ $transaction->user ? "'".addslashes($transaction->user->name)."'" : "'POS Sale'" }})"
+                            class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
+                        ❌ Reject Order
+                    </button>
                 @endif
             </div>
         </div>
@@ -171,8 +168,80 @@
                             <p class="text-sm text-gray-700 dark:text-gray-300">{{ $transaction->notes }}</p>
                         </div>
                     @endif
+
+                    @if($transaction->rejection_reason)
+                        <div class="mt-4 p-4 bg-red-50 border border-red-200 rounded">
+                            <h4 class="font-medium mb-2 text-red-800">Rejection Reason:</h4>
+                            <p class="text-sm text-red-700">{{ $transaction->rejection_reason }}</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Reject Order Modal -->
+    <div id="rejectModal" class="fixed inset-0 bg-amber-900 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border border-amber-200 w-11/12 md:w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-amber-900">Reject Order</h3>
+                    <button onclick="closeRejectModal()" class="text-amber-400 hover:text-amber-600">
+                        <span class="text-2xl">&times;</span>
+                    </button>
+                </div>
+
+                <div class="mb-4">
+                    <p class="text-sm text-amber-700 mb-2">Order: <span id="rejectOrderId" class="font-semibold"></span></p>
+                    <p class="text-sm text-amber-700 mb-4">Customer: <span id="rejectCustomerName" class="font-semibold"></span></p>
+                </div>
+
+                <form id="rejectForm" method="POST">
+                    @csrf
+                    <div class="mb-4">
+                        <label for="rejection_reason" class="block text-sm font-medium text-amber-800 mb-2">
+                            Alasan Penolakan <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="rejection_reason" name="rejection_reason"
+                                  class="w-full px-3 py-2 border border-amber-300 rounded-md shadow-sm focus:outline-none focus:ring-amber-500 focus:border-amber-500 resize-vertical"
+                                  rows="4" placeholder="Masukkan alasan penolakan pesanan..." required></textarea>
+                        <p class="mt-1 text-xs text-amber-600">Alasan ini akan dikirimkan ke pelanggan</p>
+                    </div>
+
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="closeRejectModal()"
+                                class="px-4 py-2 text-sm font-medium text-amber-700 bg-white border border-amber-300 rounded-md hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+                            Batal
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                            Tolak Pesanan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openRejectModal(transactionId, customerName) {
+            document.getElementById('rejectOrderId').textContent = '#' + transactionId;
+            document.getElementById('rejectCustomerName').textContent = customerName;
+            document.getElementById('rejectForm').action = '/admin/orders/' + transactionId + '/reject';
+            document.getElementById('rejection_reason').value = '';
+            document.getElementById('rejectModal').classList.remove('hidden');
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const rejectModal = document.getElementById('rejectModal');
+            if (event.target == rejectModal) {
+                rejectModal.classList.add('hidden');
+            }
+        }
+    </script>
 </x-app-layout>
